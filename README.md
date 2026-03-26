@@ -9,7 +9,7 @@ A minimal Docker Compose setup for self-hosting [SiYuan](https://github.com/siyu
 
 ## Setup
 
-Copy the example config and edit it:
+Clone the repo, create the .env file, edit it and then `./cmd_start.sh`
 
 ```bash
 cp .env.example .env
