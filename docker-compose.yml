@@ -1,0 +1,16 @@
+services:
+
+  siyuan:
+    container_name: siyuan
+    image: b3log/siyuan:${IMAGE_TAG:-latest}
+    ports:
+      - ${HOST_PORT:-6806}:6806
+    volumes:
+      - ./workspace:/siyuan/workspace
+    restart: unless-stopped
+    environment:
+      - TZ=${USER_TIMEZONE:-UTC}
+      - PUID=${USER_PUID:-1000}
+      - PGID=${USER_GUID:-1000}
+      - SIYUAN_ACCESS_AUTH_CODE=${SIYUAN_ACCESS_AUTH_CODE}
+      - SIYUAN_WORKSPACE_PATH=/siyuan/workspace

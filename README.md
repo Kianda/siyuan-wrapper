@@ -1,2 +1,69 @@
-# siyuan-wrapper
-A minimal Docker Compose setup for self-hosting SiYuan
+# SiYuan - Self-Hosted Docker Setup
+
+A minimal Docker Compose setup for self-hosting [SiYuan](https://github.com/siyuan-note/siyuan), a local-first personal knowledge management system.
+
+## Prerequisites
+
+- Docker and Docker Compose installed
+- Bash shell
+
+## Setup
+
+Copy the example config and edit it:
+
+```bash
+cp .env.example .env
+```
+
+### Configuration
+
+| Variable | Description |
+| --- | --- |
+| `IMAGE_TAG` | SiYuan image tag (e.g. `latest` or a specific version like `v3.1.0`) |
+| `USER_TIMEZONE` | Your timezone (e.g. `Europe/Rome`) |
+| `SIYUAN_ACCESS_AUTH_CODE` | Password to access the SiYuan UI |
+| `BACKUP_DIR` | Absolute path where backups will be stored |
+| `BACKUPS_KEEP_COUNT` | Number of backups to keep (`0` = keep all) |
+
+> `USER_PUID` and `USER_GUID` are set automatically at startup from the current user - do not set them manually.
+
+## Usage
+
+**Start**
+```bash
+./cmd_start.sh
+```
+Prompts for a backup if the workspace is non-empty, starts the container, waits for SiYuan to be ready, and prints the current vs latest version.
+
+Access at: `http://localhost:6806`
+
+**Stop**
+```bash
+./cmd_stop.sh
+```
+
+**Backup** (can also be run standalone)
+```bash
+./cmd_backup.sh
+```
+Stops the container, creates a timestamped `.tar.gz` archive of the workspace, then rotates old backups according to `BACKUPS_KEEP_COUNT`.
+
+## Updating
+
+To update SiYuan to a newer version:
+
+1. Set the desired version tag in `.env` (or leave `IMAGE_TAG=latest`)
+2. Pull the new image:
+   ```bash
+   docker compose pull
+   ```
+3. Restart:
+   ```bash
+   ./cmd_start.sh
+   ```
+
+The start script will show your current version alongside the latest available version so you can confirm the update applied.
+
+## Workspace data
+
+All SiYuan data is stored in `./workspace/`, which is bind-mounted into the container. It is never removed by `docker compose down`.
