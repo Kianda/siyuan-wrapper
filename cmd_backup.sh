@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# Check if container was running before stopping
+WAS_RUNNING=false
+if docker compose ps 2>/dev/null | grep -qE "Up |running"; then
+    WAS_RUNNING=true
+fi
+
 # Stop the container
 ./cmd_stop.sh
 
@@ -41,17 +47,21 @@ if [ "$KEEP_COUNT" -le 0 ]; then
     echo "Keeping ALL backups! (rotation disabled)"
 else
     # 2. Proceed with rotation logic
-    cd "$BACKUP_DIR" || exit
-
-    count=$(find . -maxdepth 1 -name "*.tar.gz" -type f | wc -l)
+    count=$(find "$BACKUP_DIR" -maxdepth 1 -name "*.tar.gz" -type f | wc -l)
 
     if [ "$count" -gt "$KEEP_COUNT" ]; then
         echo "Found $count backups. Keeping latest $KEEP_COUNT..."
         # Sort by time (newest first), skip the first N, delete the rest
-        ls -t *.tar.gz | tail -n +$((KEEP_COUNT + 1)) | xargs -d '\n' rm --
+        ls -t "$BACKUP_DIR"*.tar.gz | tail -n +$((KEEP_COUNT + 1)) | xargs -d '\n' rm --
     else
         echo "Backup count ($count) is within limit ($KEEP_COUNT). No deletion."
     fi
 fi
 
 echo ""
+
+# Restart container if it was running before the backup
+if [ "$WAS_RUNNING" = true ]; then
+    echo "Restarting container..."
+    USER_PUID=$(id -u) USER_GUID=$(id -g) docker compose up -d --force-recreate
+fi
