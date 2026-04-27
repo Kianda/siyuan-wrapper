@@ -67,3 +67,19 @@ The start script will show your current version alongside the latest available v
 ## Workspace data
 
 All SiYuan data is stored in `./workspace/`, which is bind-mounted into the container. It is never removed by `docker compose down`.
+
+## Adding MCPs
+
+Get your API token from SiYuan: **Settings → About → API Token**
+
+### Claude Code
+
+Register the [siyuan-mcp](https://hub.docker.com/r/zhizhiqq/siyuan-mcp) server ([source](https://github.com/xgq18237/siyuan_mcp_server)) with Claude Code:
+
+```bash
+claude mcp remove siyuan-mcp; claude mcp add --scope user siyuan-mcp docker -- run -i --rm --network=host -e SIYUAN_HOST=127.0.0.1 -e SIYUAN_PORT=6806 -e SIYUAN_TOKEN=<your-token-here> zhizhiqq/siyuan-mcp:latest
+```
+
+- `--scope user` makes the MCP available across all your projects
+- `--network=host` lets the container reach SiYuan on localhost
+- Replace `<your-token-here>` with your actual API token
